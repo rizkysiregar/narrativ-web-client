@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rizkysiregar.narrativ",
+      "sha256_cert_fingerprints": [
+        "E1:8A:00:3B:AD:31:02:39:B4:12:B5:6E:99:72:C4:A7:3F:7D:01:6E:1A:59:E7:45:65:18:8F:58:53:26:F6:56"
+      ]
+    }
+  }
+]
