@@ -57,6 +57,28 @@ describe("profile", () => {
     expect(await screen.findByText("Budi's story")).toBeInTheDocument();
   });
 
+  it("shows the bio of the person, and nothing when there is none", async () => {
+    server.use(
+      http.get(api("/users/by-username/budi"), () => ok({ ...budi, bio: "Penulis kopi\ndari Bandung" })),
+      http.get(api("/users/u-budi/follow-status"), () =>
+        ok({ followerCount: 1, followingCount: 1, isFollowing: false }),
+      ),
+      http.get(api("/posts/users/budi/posts"), () => ok(feedPage([]))),
+    );
+    renderApp("/u/budi");
+
+    expect(await screen.findByText(/Penulis kopi/)).toHaveTextContent("Penulis kopi dari Bandung");
+  });
+
+  it("shows no bio line for a person without one", async () => {
+    budiExists();
+    server.use(http.get(api("/posts/users/budi/posts"), () => ok(feedPage([]))));
+    renderApp("/u/budi");
+
+    await screen.findByRole("heading", { name: "Budi Santoso" });
+    expect(document.querySelector("header p.whitespace-pre-line")).toBeNull();
+  });
+
   it("shows the media tab as a grid", async () => {
     budiExists();
     const requests: URLSearchParams[] = [];

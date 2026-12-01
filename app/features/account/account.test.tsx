@@ -62,8 +62,70 @@ describe("edit profile", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Profile saved")).toBeInTheDocument();
-    expect(patches).toEqual([{ firstName: "Ani", lastName: "Wijaya", username: "ani.w" }]);
+    expect(patches).toEqual([{ firstName: "Ani", lastName: "Wijaya", username: "ani.w", bio: "" }]);
     expect(useSession.getState().user?.username).toBe("ani.w");
+  });
+
+  it("shows the bio, counts its characters and saves the trimmed text", async () => {
+    server.use(http.get(api("/users/me"), () => ok({ ...me, bio: "Penulis kopi" })));
+    const patches: unknown[] = [];
+    server.use(
+      http.patch(api("/users/me"), async ({ request }) => {
+        const body = (await request.json()) as Record<string, string>;
+        patches.push(body);
+        return ok({ ...me, ...body });
+      }),
+    );
+    renderApp("/settings/profile");
+
+    const bio = await screen.findByLabelText("Bio");
+    expect(bio).toHaveValue("Penulis kopi");
+    expect(screen.getByText(/^12\/160\./)).toBeInTheDocument();
+    await user.clear(bio);
+    await user.type(bio, "  Cerita dari Bandung  ");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Profile saved")).toBeInTheDocument();
+    expect(patches).toEqual([
+      { firstName: "Ani", lastName: "Wijaya", username: "ani", bio: "Cerita dari Bandung" },
+    ]);
+  });
+
+  it("removes the bio by sending an empty text", async () => {
+    server.use(http.get(api("/users/me"), () => ok({ ...me, bio: "Penulis kopi" })));
+    const patches: unknown[] = [];
+    server.use(
+      http.patch(api("/users/me"), async ({ request }) => {
+        const body = (await request.json()) as Record<string, string>;
+        patches.push(body);
+        return ok({ ...me, ...body, bio: undefined });
+      }),
+    );
+    renderApp("/settings/profile");
+
+    await user.clear(await screen.findByLabelText("Bio"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Profile saved")).toBeInTheDocument();
+    expect(patches).toEqual([{ firstName: "Ani", lastName: "Wijaya", username: "ani", bio: "" }]);
+  });
+
+  it("refuses a bio of more than 160 characters before it is sent", async () => {
+    const patches: unknown[] = [];
+    server.use(
+      http.patch(api("/users/me"), async ({ request }) => {
+        patches.push(await request.json());
+        return ok(me);
+      }),
+    );
+    renderApp("/settings/profile");
+
+    await user.click(await screen.findByLabelText("Bio"));
+    await user.paste("x".repeat(161));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("The bio can be at most 160 characters")).toBeInTheDocument();
+    expect(patches).toEqual([]);
   });
 
   it("uploads a new photo straight to storage, then sets it", async () => {

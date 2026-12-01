@@ -2,6 +2,8 @@ import { z } from "zod";
 
 // the backend's rules (UpdateMyUserRequest, ChangeEmailOtpRequest, ConfirmEmailChangeRequest); messages are keys
 
+export const BIO_MAX_LENGTH = 160;
+
 export const profileSchema = z.object({
   firstName: z.string().trim().min(2, "validation.name.size").max(50, "validation.name.size"),
   lastName: z.string().trim().min(2, "validation.name.size").max(50, "validation.name.size"),
@@ -11,6 +13,8 @@ export const profileSchema = z.object({
     .min(3, "validation.username.size")
     .max(16, "validation.username.size")
     .regex(/^[A-Za-z0-9._]+$/, "validation.username.pattern"),
+  // UpdateMyUserRequest.bio: at most 160 characters; an empty text removes the bio
+  bio: z.string().trim().max(BIO_MAX_LENGTH, "validation.bio.size"),
 });
 export type ProfileValues = z.infer<typeof profileSchema>;
 

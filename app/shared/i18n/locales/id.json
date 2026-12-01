@@ -65,6 +65,9 @@
     "name": {
       "size": "Gunakan 2 sampai 50 karakter"
     },
+    "bio": {
+      "size": "Bio maksimal 160 karakter"
+    },
     "otp": {
       "digits": "Masukkan 6 digit kode"
     }
@@ -210,7 +213,7 @@
     "caption": "Caption",
     "placeholder": "Apa cerita Anda?",
     "media": "Media terpilih",
-    "addMedia": "Foto atau video ({{count}}/{{max}})",
+    "addMedia": "Foto atau video ({{length}}/{{max}})",
     "remove": "Hapus media {{index}}",
     "uploading": "Mengunggah media {{index}}",
     "publish": "Posting",
@@ -271,7 +274,10 @@
     "profile": {
       "save": "Simpan",
       "saved": "Profil disimpan",
-      "usernameHint": "Tautan profil Anda ikut berubah."
+      "usernameHint": "Tautan profil Anda ikut berubah.",
+      "bio": "Bio",
+      "bioHint": "{{length}}/{{max}}. Kosongkan untuk menghapus bio Anda.",
+      "bioPlaceholder": "Ceritakan sedikit tentang Anda"
     },
     "email": {
       "current": "Email Anda saat ini {{email}}.",

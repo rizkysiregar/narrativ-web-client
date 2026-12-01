@@ -39,7 +39,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: { firstName: string; lastName: string; username: string }) =>
+    mutationFn: (body: { firstName: string; lastName: string; username: string; bio: string }) =>
       request(api.PATCH("/users/me", { body })),
     onSuccess: (me) => profileChanged(queryClient, me),
   });
