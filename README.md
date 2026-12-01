@@ -15,7 +15,7 @@ The development plan, its phases and their progress live in [docs/PLAN.md](docs/
 ## Features
 
 - **Account:** sign in with username and password or with Google, register with an email OTP, reset a forgotten password, edit the
-  profile and profile picture, change email (OTP plus current password or Google), delete the account.
+  profile (names, username and a bio of up to 160 characters) and profile picture, change email (OTP plus current password or Google), delete the account.
 - **Feed:** home feed (your posts and the people you follow, with suggestions mixed in), with cursor paging.
 - **Search:** in home, people by username or name and posts by the words of their caption (Top / People / Posts tabs).
 - **Posts:** create a post with a caption and photos or videos, checked against the backend's limits before

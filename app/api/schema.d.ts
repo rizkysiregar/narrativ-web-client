@@ -217,8 +217,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Admin send a push notification to a topic
-         * @description REAL push: it reaches every device subscribed to the topic ('global' is everybody) and cannot be recalled. Every attempt is kept in the history, also when Firebase refused it (then 502).
+         * Admin send a push notification to an audience
+         * @description REAL push, cannot be recalled. Give an audience (ALL, ANDROID or WEB): it is queued (status QUEUED) and pushed in the background to the active devices of active users; the history then shows SENT, PARTIAL or FAILED with the counts. The old topic 'global' means audience ALL; any other topic is sent to FCM at once (502 when Firebase refuses it).
          */
         post: operations["broadcast"];
         delete?: never;
@@ -236,7 +236,7 @@ export interface paths {
         };
         /**
          * Admin history of the push notifications that were sent
-         * @description status: SENT or FAILED. createdFrom/createdTo are inclusive dates (yyyy-MM-dd) in Asia/Jakarta time. Newest first.
+         * @description status: QUEUED, SENDING, SENT, PARTIAL or FAILED. createdFrom/createdTo are inclusive dates (yyyy-MM-dd) in Asia/Jakarta time. Newest first.
          */
         get: operations["broadcasts"];
         put?: never;
@@ -1709,14 +1709,22 @@ export interface components {
         AdminBroadcastDTO: {
             adminId?: string;
             adminUsername?: string;
+            /** @enum {string} */
+            audience?: "ALL" | "ANDROID" | "WEB";
             body?: string;
             /** Format: date-time */
             createdAt?: string;
             error?: string;
+            /** Format: int32 */
+            failedCount?: number;
             fcmResponse?: string;
             id?: string;
+            /** Format: int32 */
+            invalidatedCount?: number;
+            /** Format: int32 */
+            sentCount?: number;
             /** @enum {string} */
-            status?: "SENT" | "FAILED";
+            status?: "QUEUED" | "SENDING" | "SENT" | "PARTIAL" | "FAILED";
             title?: string;
             topic?: string;
         };
@@ -1857,6 +1865,7 @@ export interface components {
             bannedAt?: string;
             bannedBy?: string;
             banReason?: string;
+            bio?: string;
             deleted?: boolean;
             email?: string;
             firstName?: string;
@@ -1877,9 +1886,11 @@ export interface components {
             reason: string;
         };
         BroadcastNotificationRequest: {
+            /** @enum {string} */
+            audience?: "ALL" | "ANDROID" | "WEB";
             body: string;
             title: string;
-            topic: string;
+            topic?: string;
         };
         Bucket: {
             /** Format: int64 */
@@ -2321,6 +2332,7 @@ export interface components {
             uploadForm?: components["schemas"]["PresignedUploadForm"];
         };
         PublicUserDTO: {
+            bio?: string;
             firstName?: string;
             fullName?: string;
             id?: string;
@@ -2412,6 +2424,7 @@ export interface components {
             unread?: number;
         };
         UpdateMyUserRequest: {
+            bio?: string;
             /** Format: email */
             email?: string;
             firstName?: string;
@@ -2434,6 +2447,7 @@ export interface components {
             paramValue?: string;
         };
         UserDetailDTO: {
+            bio?: string;
             email?: string;
             firstName?: string;
             fullName?: string;
@@ -3388,7 +3402,7 @@ export interface operations {
                 adminId?: string;
                 createdFrom?: string;
                 createdTo?: string;
-                status?: "SENT" | "FAILED";
+                status?: "QUEUED" | "SENDING" | "SENT" | "PARTIAL" | "FAILED";
                 topic?: string;
             };
             header?: never;

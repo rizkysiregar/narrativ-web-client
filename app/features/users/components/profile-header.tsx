@@ -28,6 +28,10 @@ export function ProfileHeader({ user }: { user: PublicUser }) {
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="heading truncate text-3xl">{nonBlank(user.fullName) ?? `@${username}`}</h1>
         <p className="text-muted">@{username}</p>
+        {nonBlank(user.bio) && (
+          // line breaks of the bio are kept; a long word must not push the layout wider
+          <p className="mt-1 max-w-prose break-words whitespace-pre-line">{nonBlank(user.bio)}</p>
+        )}
         <nav
           aria-label={t("profile.connections")}
           className="mt-2 flex justify-center gap-5 text-sm sm:justify-start"

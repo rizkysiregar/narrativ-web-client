@@ -65,6 +65,9 @@
     "name": {
       "size": "Use 2 to 50 characters"
     },
+    "bio": {
+      "size": "The bio can be at most 160 characters"
+    },
     "otp": {
       "digits": "Enter the 6-digit code"
     }
@@ -210,7 +213,7 @@
     "caption": "Caption",
     "placeholder": "What is your story?",
     "media": "Selected media",
-    "addMedia": "Photo or video ({{count}}/{{max}})",
+    "addMedia": "Photo or video ({{length}}/{{max}})",
     "remove": "Remove media {{index}}",
     "uploading": "Uploading media {{index}}",
     "publish": "Post",
@@ -271,7 +274,10 @@
     "profile": {
       "save": "Save",
       "saved": "Profile saved",
-      "usernameHint": "Your profile link changes with it."
+      "usernameHint": "Your profile link changes with it.",
+      "bio": "Bio",
+      "bioHint": "{{length}}/{{max}}. Leave it empty to remove your bio.",
+      "bioPlaceholder": "Tell people a little about you"
     },
     "email": {
       "current": "Your email is {{email}}.",

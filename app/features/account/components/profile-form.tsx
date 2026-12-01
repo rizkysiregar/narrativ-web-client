@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -7,10 +7,11 @@ import { Button } from "~/shared/ui/button";
 import { FormError } from "~/shared/ui/form-error";
 import { FormField } from "~/shared/ui/form-field";
 import { Input } from "~/shared/ui/input";
+import { Textarea } from "~/shared/ui/textarea";
 import { QueryState } from "~/shared/ui/query-state";
 
 import { useMe, useUpdateProfile, type Me } from "../api";
-import { profileSchema, type ProfileValues } from "../schemas";
+import { BIO_MAX_LENGTH, profileSchema, type ProfileValues } from "../schemas";
 import { AvatarEditor } from "./avatar-editor";
 
 export function EditProfile() {
@@ -36,9 +37,11 @@ function ProfileForm({ me }: { me: Me }) {
       firstName: me.firstName ?? "",
       lastName: me.lastName ?? "",
       username: me.username ?? "",
+      bio: me.bio ?? "",
     },
   });
   const { errors, isDirty } = form.formState;
+  const bioLength = useWatch({ control: form.control, name: "bio" }).length;
 
   return (
     <form
@@ -52,6 +55,7 @@ function ProfileForm({ me }: { me: Me }) {
                 firstName: saved.firstName ?? "",
                 lastName: saved.lastName ?? "",
                 username: saved.username ?? "",
+                bio: saved.bio ?? "",
               });
               toast.success(t("account.profile.saved"));
             },
@@ -74,6 +78,13 @@ function ProfileForm({ me }: { me: Me }) {
         hint={t("account.profile.usernameHint")}
       >
         <Input {...form.register("username")} autoComplete="username" autoCapitalize="none" />
+      </FormField>
+      <FormField
+        label={t("account.profile.bio")}
+        error={errors.bio}
+        hint={t("account.profile.bioHint", { length: bioLength, max: BIO_MAX_LENGTH })}
+      >
+        <Textarea {...form.register("bio")} rows={3} placeholder={t("account.profile.bioPlaceholder")} />
       </FormField>
       <Button type="submit" className="self-start" disabled={!isDirty || update.isPending}>
         {t("account.profile.save")}
